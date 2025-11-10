@@ -232,9 +232,9 @@ def ensure_logger_header(text):
     return "\n".join(lines)
 
 def fix_print_to_logger(text):
-    # naive replace: logger.info("x") → logger.info("x")
+    # naive replace: print("x") → print("x")
     # keep f-strings/format as is
-    new = re.sub(r'(^|\s)print\(', r'\1logger.info(', text)
+    new = re.sub(r'(^|\s)print\(', r'\1print(', text)
     if new != text:
         new = ensure_logger_header(new)
     return new
@@ -391,18 +391,18 @@ def cmd_check(args):
     res=run_checks(cfg)
     spicy=spicy_scan(cfg.get("spicy_rules",[]), top_n=5)
     out={"result":res, "spicy_top":spicy}
-    if args.json: logger.info(json.dumps(out, ensure_ascii=False, indent=2))
+    if args.json: print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
-        logger.info("\n== Investor-ASDP :: CHECK ==")
-        logger.info(f"Ω: {res['omega']} → {res['status']}")
-        logger.info("Attributes:", res["attributes"])
-        logger.info("Metrics: SAST High=", res["metrics"]["semgrep"].get("high",0)+res["metrics"]["bandit"].get("high",0),
+        print("\n== Investor-ASDP :: CHECK ==")
+        print(f"Ω: {res['omega']} → {res['status']}")
+        print("Attributes:", res["attributes"])
+        print("Metrics: SAST High=", res["metrics"]["semgrep"].get("high",0)+res["metrics"]["bandit"].get("high",0),
               " Secrets=",res["metrics"]["gitleaks"].get("findings",0),
               " VulnsHigh=",res["metrics"]["trivy"].get("high",0))
         if spicy:
-            logger.info("\nTop Quick Fix:")
+            print("\nTop Quick Fix:")
             for i,f in enumerate(spicy,1):
-                logger.info(f" {i}. [{f['rule']}] {f['file']}:{f['line']} → {f['advice']} (auto={f['autofix']})")
+                print(f" {i}. [{f['rule']}] {f['file']}:{f['line']} → {f['advice']} (auto={f['autofix']})")
     return 0 if res["status"]=="Certified" else (2 if res["status"]=="Review" else 3)
 
 def cmd_fix(args):
@@ -411,16 +411,16 @@ def cmd_fix(args):
     candidates=[f for f in spicy if f["autofix"]]
     if not candidates:
         out={"applied":[], "note":"no autofix candidates"}
-        return logger.info(json.dumps(out, ensure_ascii=False, indent=2)) if args.json else logger.info("No autofix candidates"), 0
+        return print(json.dumps(out, ensure_ascii=False, indent=2)) if args.json else print("No autofix candidates"), 0
     applied = apply_autofixes(cfg, candidates)
-    if args.json: logger.info(json.dumps({"applied":applied}, ensure_ascii=False, indent=2))
+    if args.json: print(json.dumps({"applied":applied}, ensure_ascii=False, indent=2))
     else:
-        logger.info("\n== Investor-ASDP :: FIX ==")
+        print("\n== Investor-ASDP :: FIX ==")
         for a in applied:
             if "diff" in a:
-                logger.info(f"\n# {a['file']} ({a['rule']})\n" + a["diff"])
+                print(f"\n# {a['file']} ({a['rule']})\n" + a["diff"])
             else:
-                logger.info(f"- {a['file']} ({a['rule']}) -> {a.get('error','applied')}")
+                print(f"- {a['file']} ({a['rule']}) -> {a.get('error','applied')}")
     return 0
 
 def cmd_auto(args):
@@ -449,12 +449,12 @@ def cmd_auto(args):
         update_readme_status({"readme":{"status_block":cfg["readme"]["status_block"]}}, after)
         git_commit_tag(cfg, new_ver)
     out={"before":before,"after":after,"bump":bump,"version":new_ver,"fix_applied":applied}
-    if args.json: logger.info(json.dumps(out, ensure_ascii=False, indent=2))
+    if args.json: print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
-        logger.info("\n== Investor-ASDP :: AUTO ==")
-        logger.info(f"Ω before→after: {before['omega']} → {after['omega']}  | status: {after['status']}")
-        logger.info(f"bump: {bump}  new version: {new_ver or '(no version file found)'}")
-        logger.info(f"applied fixes: {len(applied)}")
+        print("\n== Investor-ASDP :: AUTO ==")
+        print(f"Ω before→after: {before['omega']} → {after['omega']}  | status: {after['status']}")
+        print(f"bump: {bump}  new version: {new_ver or '(no version file found)'}")
+        print(f"applied fixes: {len(applied)}")
     return 0 if after["status"]=="Certified" else (2 if after["status"]=="Review" else 3)
 
 def cmd_release(args):
@@ -477,10 +477,10 @@ def cmd_release(args):
         update_readme_status({"readme":{"status_block":cfg["readme"]["status_block"]}}, after)
         if (load_yaml(CFG_PATH)).get("modes",{}).get("commit",True): git_commit_tag(cfg, new_ver)
     out={"before":before,"after":after,"bump":bump,"version":new_ver,"fix_applied":applied}
-    if args.json: logger.info(json.dumps(out, ensure_ascii=False, indent=2))
+    if args.json: print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
-        logger.info("\n== Investor-ASDP :: RELEASE ==")
-        logger.info(f"Ω: {before['omega']} → {after['omega']}  | bump={bump} → v{new_ver or '?'}")
+        print("\n== Investor-ASDP :: RELEASE ==")
+        print(f"Ω: {before['omega']} → {after['omega']}  | bump={bump} → v{new_ver or '?'}")
     return 0
 
 def main():
@@ -494,7 +494,7 @@ def main():
 
     args=ap.parse_args()
     if not CFG_PATH.exists():
-        logger.info(f"[ERR] config not found: {CFG_PATH}", file=sys.stderr); return 1
+        print(f"[ERR] config not found: {CFG_PATH}", file=sys.stderr); return 1
 
     if args.cmd=="check": return cmd_check(args)
     if args.cmd=="fix":   return cmd_fix(args)
