@@ -11,13 +11,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from aspis_moe import GateEngine, GateConfig
+import logging
+logger = logging.getLogger(__name__)
 
 
 def example_passing_gate():
     """Example of metrics that pass the gate."""
-    print("=" * 60)
-    print("Example 1: Metrics that PASS the gate")
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("Example 1: Metrics that PASS the gate")
+    logger.info("=" * 60)
 
     # Load configuration
     config = GateConfig.from_yaml("../../config/basic_gate.yaml")
@@ -40,23 +42,23 @@ def example_passing_gate():
 
     result = gate.evaluate(metrics)
 
-    print(f"\nStatus: {result.status}")
-    print(f"Trace: {result.trace}")
-    print(f"Triggered rules: {result.triggered_rules}")
+    logger.info(f"\nStatus: {result.status}")
+    logger.info(f"Trace: {result.trace}")
+    logger.info(f"Triggered rules: {result.triggered_rules}")
 
     if result.status == "allow":
-        print("\n✓ Deployment APPROVED")
+        logger.info("\n✓ Deployment APPROVED")
     else:
-        print("\n✗ Deployment BLOCKED or HELD")
+        logger.info("\n✗ Deployment BLOCKED or HELD")
 
-    print()
+    logger.info()
 
 
 def example_failing_gate():
     """Example of metrics that fail the gate."""
-    print("=" * 60)
-    print("Example 2: Metrics that FAIL the gate")
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("Example 2: Metrics that FAIL the gate")
+    logger.info("=" * 60)
 
     config = GateConfig.from_yaml("../../config/basic_gate.yaml")
     gate = GateEngine(config)
@@ -78,26 +80,26 @@ def example_failing_gate():
 
     result = gate.evaluate(metrics)
 
-    print(f"\nStatus: {result.status}")
-    print(f"Trace: {result.trace}")
-    print(f"Triggered rules: {result.triggered_rules}")
+    logger.info(f"\nStatus: {result.status}")
+    logger.info(f"Trace: {result.trace}")
+    logger.info(f"Triggered rules: {result.triggered_rules}")
 
     if result.status == "allow":
-        print("\n✓ Deployment APPROVED")
+        logger.info("\n✓ Deployment APPROVED")
     else:
-        print("\n✗ Deployment BLOCKED or HELD")
-        print("\nReason:")
+        logger.info("\n✗ Deployment BLOCKED or HELD")
+        logger.info("\nReason:")
         for rule_name in result.triggered_rules:
-            print(f"  - {rule_name}")
+            logger.info(f"  - {rule_name}")
 
-    print()
+    logger.info()
 
 
 def example_cost_warnings():
     """Example of cost/performance warnings."""
-    print("=" * 60)
-    print("Example 3: Cost/Performance Warnings")
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("Example 3: Cost/Performance Warnings")
+    logger.info("=" * 60)
 
     config = GateConfig.from_yaml("../../config/basic_gate.yaml")
     gate = GateEngine(config)
@@ -117,20 +119,20 @@ def example_cost_warnings():
 
     result = gate.evaluate(metrics)
 
-    print(f"\nStatus: {result.status}")
-    print(f"Trace: {result.trace}")
-    print(f"\nCost/Performance Warnings:")
+    logger.info(f"\nStatus: {result.status}")
+    logger.info(f"Trace: {result.trace}")
+    logger.info(f"\nCost/Performance Warnings:")
     for warning in result.cost_perf_warnings:
-        print(f"  ⚠ {warning}")
+        logger.info(f"  ⚠ {warning}")
 
-    print()
+    logger.info()
 
 
 def example_custom_config():
     """Example of creating configuration programmatically."""
-    print("=" * 60)
-    print("Example 4: Programmatic Configuration")
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("Example 4: Programmatic Configuration")
+    logger.info("=" * 60)
 
     # Create config from dict
     config_dict = {
@@ -159,9 +161,9 @@ def example_custom_config():
 
     result = gate.evaluate(metrics)
 
-    print(f"\nStatus: {result.status}")
-    print(f"Trace: {result.trace}")
-    print()
+    logger.info(f"\nStatus: {result.status}")
+    logger.info(f"Trace: {result.trace}")
+    logger.info()
 
 
 if __name__ == "__main__":

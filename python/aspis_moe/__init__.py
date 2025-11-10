@@ -4,7 +4,7 @@ ASPIS-MoE: Sidecar-style control layer for CAR-MoE / MCU-like architectures.
 No model surgery, only better gates.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .gate import GateEngine, GateResult
 from .config import GateConfig

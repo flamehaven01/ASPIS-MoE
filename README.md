@@ -233,3 +233,12 @@ If you use ASPIS-MoE in your research, please cite:
   url = {https://github.com/yourusername/aspis-moe}
 }
 ```
+
+<!-- asdp:status:start -->
+### Investor-ASDP Status
+- Ω: **0.8448** (Review)
+- Integrity/Resonance/Stability: 1.0/0.4533/0.8472
+- Coverage: 0.4533
+- SAST High: 0 | Secrets: 0 | Vulns High: 0
+<!-- asdp:status:end -->
+

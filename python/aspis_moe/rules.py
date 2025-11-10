@@ -7,6 +7,8 @@ Supports safe evaluation of conditions against metric inputs.
 import re
 from typing import Any, Dict, List, Tuple, Optional
 from dataclasses import dataclass
+import logging
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -28,7 +30,7 @@ class Rule:
             return self._safe_eval(self.condition, context)
         except Exception as e:
             # Log error but don't fail the gate
-            print(f"Error evaluating rule {self.name}: {e}")
+            logger.info(f"Error evaluating rule {self.name}: {e}")
             return False
 
     def _safe_eval(self, condition: str, context: Dict[str, Any]) -> bool:
@@ -103,7 +105,7 @@ class Rule:
             else:
                 raise ValueError(f"Unsupported operator: {operator}")
         except (ValueError, TypeError) as e:
-            print(f"Comparison error: {e}")
+            logger.info(f"Comparison error: {e}")
             return False
 
 
