@@ -1,0 +1,36 @@
+# Basic ASPIS-MoE Gate Configuration
+# Simple quality and safety checks for pre-rollout gating
+
+gate_rules:
+  # Block if evaluation fail rate is too high
+  - name: "eval_quality_check"
+    condition: "fail_rate > 0.02"
+    action: "block"
+    message: "Evaluation fail rate exceeds threshold (2%)"
+    priority: 10
+
+  # Block if safety violations detected
+  - name: "safety_violations"
+    condition: "safety_violations > 0"
+    action: "block"
+    message: "Safety violations detected"
+    priority: 20
+
+  # Hold if latency is high
+  - name: "high_latency_warning"
+    condition: "p95_latency_ms > 200"
+    action: "hold"
+    message: "P95 latency exceeds 200ms, review recommended"
+    priority: 5
+
+# Cost and performance thresholds
+cost_perf_thresholds:
+  cost_per_1k_requests: 0.50  # Max cost per 1000 requests
+  max_p95_latency_ms: 200     # Max P95 latency in milliseconds
+  min_success_rate: 0.99      # Minimum success rate (99%)
+
+# Default action when no rules trigger
+default_action: "allow"
+
+# Require explicit human approval
+require_human_approval: false

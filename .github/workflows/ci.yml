@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-python:
+    name: Test Python Implementation
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        cd python
+        pip install -r requirements.txt
+
+    - name: Run tests
+      run: |
+        cd python
+        pytest tests/ -v --cov=aspis_moe --cov-report=term-missing
+
+    - name: Test examples
+      run: |
+        cd python
+        python examples/basic_usage.py
+
+  test-go:
+    name: Test Go Implementation
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: ["1.21", "1.22"]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go ${{ matrix.go-version }}
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ matrix.go-version }}
+
+    - name: Download dependencies
+      run: |
+        cd go
+        go mod download
+
+    - name: Build
+      run: |
+        cd go
+        go build ./cmd/gate-cli
+
+    - name: Test
+      run: |
+        cd go
+        go test ./pkg/... -v
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install Python linting tools
+      run: |
+        pip install flake8 black
+
+    - name: Lint Python code
+      run: |
+        cd python
+        flake8 aspis_moe/ --max-line-length=100 --ignore=E203,W503
+        black --check aspis_moe/

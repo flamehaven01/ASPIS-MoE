@@ -1,0 +1,63 @@
+# Production ASPIS-MoE Gate Configuration
+# Strict checks for production deployments
+
+gate_rules:
+  # Critical: Block on safety violations
+  - name: "safety_critical"
+    condition: "safety_violations > 0"
+    action: "block"
+    message: "Safety violations detected - deployment blocked"
+    priority: 100
+
+  # Critical: Block on high error rate
+  - name: "error_rate_critical"
+    condition: "error_rate > 0.01"
+    action: "block"
+    message: "Error rate exceeds 1% - deployment blocked"
+    priority: 90
+
+  # Critical: Block on evaluation failures
+  - name: "eval_failure_critical"
+    condition: "fail_rate > 0.01"
+    action: "block"
+    message: "Evaluation fail rate exceeds 1% - deployment blocked"
+    priority: 85
+
+  # High: Hold on performance degradation
+  - name: "performance_degradation"
+    condition: "p95_latency_ms > 150"
+    action: "hold"
+    message: "P95 latency exceeds 150ms - manual review required"
+    priority: 50
+
+  # High: Hold on cost increase
+  - name: "cost_increase"
+    condition: "cost_per_1k_requests > 0.40"
+    action: "hold"
+    message: "Cost per 1k requests exceeds $0.40 - review required"
+    priority: 45
+
+  # Medium: Hold on accuracy drop
+  - name: "accuracy_degradation"
+    condition: "accuracy < 0.95"
+    action: "hold"
+    message: "Accuracy below 95% - investigation needed"
+    priority: 40
+
+  # Medium: Hold on high P99 latency
+  - name: "p99_latency_check"
+    condition: "p99_latency_ms > 300"
+    action: "hold"
+    message: "P99 latency exceeds 300ms - tail latency concerns"
+    priority: 35
+
+cost_perf_thresholds:
+  cost_per_1k_requests: 0.40
+  max_p95_latency_ms: 150
+  max_p99_latency_ms: 300
+  min_success_rate: 0.995  # 99.5% success rate
+
+default_action: "allow"
+
+# Production requires human approval for major changes
+require_human_approval: false  # Set to true for critical systems
