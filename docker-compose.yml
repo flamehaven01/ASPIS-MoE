@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  aspis-moe-sidecar:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      # Mount your custom config
+      - ./config:/config:ro
+    environment:
+      - LOG_LEVEL=INFO
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Example: Your MoE service (customize as needed)
+  # moe-service:
+  #   image: your-moe-service:latest
+  #   ports:
+  #     - "9000:9000"
+  #   depends_on:
+  #     - aspis-moe-sidecar
+
+  # Example: Prometheus for metrics (optional)
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   ports:
+  #     - "9090:9090"
+  #   volumes:
+  #     - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
